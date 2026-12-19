@@ -64,6 +64,8 @@ Options: `--path` (repeatable), `--name`, one of `--hourly/--daily/--weekly/--mo
 Exit codes: `0` generated and validated, `1` generated but `logrotate -d` rejected it,
 `3` the input is incomplete or contradictory.
 
+Code 2 is not used by this tool. A usage error exits 3, because the parser's default of 2 would otherwise be indistinguishable from a real result.
+
 ## What it refuses, and why
 
 It will not invent a required value:
