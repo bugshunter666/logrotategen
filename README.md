@@ -68,7 +68,8 @@ Options: `--path` (repeatable), `--name`, one of `--hourly/--daily/--weekly/--mo
 `--postrotate 'command'`, `--out DIR`, `--json`.
 
 Exit codes: `0` generated and validated, `1` generated but `logrotate -d` rejected it,
-`3` the input is incomplete or contradictory.
+`3` the input is incomplete or contradictory. When logrotate is not installed the exit code is
+`0` with the NOT VALIDATED banner at the top, because nothing failed, nothing was checked either.
 
 ## What it refuses, and why
 
