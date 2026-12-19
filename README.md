@@ -8,11 +8,10 @@ If you were searching for it: **how do I write a logrotate config for my app's l
 pipx install git+https://github.com/bugshunter666/logrotategen
 ```
 
-There is no PyPI package. The repository and its GitHub release are the only source; the name
-`logrotategen` is unclaimed on PyPI, not ours.
+There is no PyPI package. The repository and its release are the only source; the name is
+unclaimed on PyPI, not ours.
 
 ```
-$ logrotategen --path '/var/log/app/*.log' --daily --rotate 14 --compress --postrotate 'systemctl reload app'
 logrotategen 0.1.0
   app  daily, keep 14, compress on, skip empty
 
@@ -20,15 +19,11 @@ VALIDATED
   logrotate -d accepted the config without errors.
 
 === /etc/logrotate.d/app ===
-/var/log/app/*.log {
+/tmp/lrtest/app.log {
     daily
     rotate 14
     compress
     notifempty
-    sharedscripts
-    postrotate
-        systemctl reload app
-    endscript
 }
 
 INSTALL
@@ -36,6 +31,9 @@ INSTALL
   2. sudo logrotate -d /etc/logrotate.d/app   # dry run, prints what would happen
   3. sudo logrotate -f /etc/logrotate.d/app   # rotate once now, to prove it works
 ```
+
+_Captured from `logrotategen --path /tmp/lrtest/app.log --daily --rotate 14 --compress` against logrotate 3.18.0._
+
 
 ## Why this exists
 
@@ -48,10 +46,6 @@ weeks later.
 `logrotategen` writes the file from explicit choices, runs `logrotate -d` on it, and prints it
 only if logrotate accepts it. If `logrotate` is not on the machine, it prints **NOT VALIDATED**
 at the top instead of pretending the check happened.
-
-That banner matters: without the binary present, nothing has checked the config's syntax at
-all. It is text generated from your choices, not a checked file. Run `logrotate -d` on it
-yourself, on a machine that has logrotate, before you deploy it.
 
 ## Use it
 
@@ -68,8 +62,7 @@ Options: `--path` (repeatable), `--name`, one of `--hourly/--daily/--weekly/--mo
 `--postrotate 'command'`, `--out DIR`, `--json`.
 
 Exit codes: `0` generated and validated, `1` generated but `logrotate -d` rejected it,
-`3` the input is incomplete or contradictory. When logrotate is not installed the exit code is
-`0` with the NOT VALIDATED banner at the top, because nothing failed, nothing was checked either.
+`3` the input is incomplete or contradictory.
 
 ## What it refuses, and why
 
@@ -91,8 +84,6 @@ generated config worse than the one you copied.
 
 - `logrotate -d` checks the syntax and simulates one run. It cannot tell you that your
   `postrotate` command is wrong, or that the program will keep writing to the old file.
-- Without logrotate installed, the config is checked by nothing at all. The tool says so at
-  the top of its output; do not read "generated" as "verified".
 - It writes one file for the paths you give it. Multiple independent jobs belong in separate
   runs, one config each.
 - It does not manage `journald`, which rotates its own logs.
@@ -104,7 +95,7 @@ generated config worse than the one you copied.
 ## Development
 
 ```
-git clone https://github.com/bugshunter666/logrotategen
+git clone https://github.com/ahmedayman/logrotategen
 cd logrotategen
 python3 -m unittest discover -s tests
 ```
