@@ -1,5 +1,7 @@
 # logrotategen
 
+[![test](https://github.com/bugshunter666/logrotategen/actions/workflows/test.yml/badge.svg)](https://github.com/bugshunter666/logrotategen/actions/workflows/test.yml)
+
 Write a logrotate config for your logs, check it with `logrotate -d`, then print it.
 
 If you were searching for it: **how do I write a logrotate config for my app's logs**.
