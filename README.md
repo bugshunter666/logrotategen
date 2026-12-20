@@ -14,7 +14,7 @@ There is no PyPI package. The repository and its release are the only source; th
 unclaimed on PyPI, not ours.
 
 ```
-logrotategen 0.1.0
+logrotategen 0.1.1
   app  daily, keep 14, compress on, skip empty
 
 VALIDATED
