@@ -99,7 +99,7 @@ generated config worse than the one you copied.
 ## Development
 
 ```
-git clone https://github.com/ahmedayman/logrotategen
+git clone https://github.com/bugshunter666/logrotategen
 cd logrotategen
 python3 -m unittest discover -s tests
 ```
