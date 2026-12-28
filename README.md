@@ -7,11 +7,8 @@ Write a logrotate config for your logs, check it with `logrotate -d`, then print
 If you were searching for it: **how do I write a logrotate config for my app's logs**.
 
 ```
-pipx install git+https://github.com/bugshunter666/logrotategen
+pipx install logrotategen
 ```
-
-There is no PyPI package. The repository and its release are the only source; the name is
-unclaimed on PyPI, not ours.
 
 ```
 logrotategen 0.1.1

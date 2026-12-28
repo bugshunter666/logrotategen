@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "logrotategen"
-version = "0.1.1"
+version = "0.1.2"
 description = "Write a logrotate config for your logs, check it with logrotate -d, then print it"
 readme = "README.md"
 requires-python = ">=3.8"
@@ -25,7 +25,7 @@ classifiers = [
 logrotategen = "logrotategen.cli:main"
 
 [project.urls]
-Homepage = "https://github.com/ahmedayman/logrotategen"
+Homepage = "https://github.com/bugshunter666/logrotategen"
 
 [tool.setuptools]
 packages = ["logrotategen"]
