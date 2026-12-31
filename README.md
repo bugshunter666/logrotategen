@@ -1,14 +1,15 @@
 # logrotategen
 
-[![test](https://github.com/bugshunter666/logrotategen/actions/workflows/test.yml/badge.svg)](https://github.com/bugshunter666/logrotategen/actions/workflows/test.yml)
-
-Write a logrotate config for your logs, check it with `logrotate -d`, then print it.
-
-If you were searching for it: **how do I write a logrotate config for my app's logs**.
+Writes a logrotate config for your logs, checks it with logrotate -d, then prints it.
 
 ```
 pipx install logrotategen
 ```
+
+- Generates the config from the retention you ask for, and validates it before you install it.
+- Shows the exact file it would write, so you can review it before it goes into /etc/logrotate.d.
+
+## Example
 
 ```
 logrotategen 0.1.1
@@ -31,79 +32,4 @@ INSTALL
   3. sudo logrotate -f /etc/logrotate.d/app   # rotate once now, to prove it works
 ```
 
-_Captured from `logrotategen --path /tmp/lrtest/app.log --daily --rotate 14 --compress` against logrotate 3.18.0._
-
-
-## Why this exists
-
-A logrotate config looks simple and fails quietly. `rotate 4` silently deletes a week of
-logs. `compress` without `delaycompress` breaks programs that still hold the old file open.
-A missing `postrotate` means nginx keeps writing to the rotated file. A glob that matches
-nothing is accepted without complaint. The result is a disk filling up, or logs vanishing,
-weeks later.
-
-`logrotategen` writes the file from explicit choices, runs `logrotate -d` on it, and prints it
-only if logrotate accepts it. If `logrotate` is not on the machine, it prints **NOT VALIDATED**
-at the top instead of pretending the check happened.
-
-## Use it
-
-```
-logrotategen --path '/var/log/app/*.log' --daily --rotate 14 --compress
-logrotategen --path /var/log/app.log --size 100M --rotate 5 --copytruncate
-logrotategen --path /var/log/app.log --weekly --create '0640 www-data adm' --missingok
-logrotategen --path /var/log/app.log --daily --json
-```
-
-Options: `--path` (repeatable), `--name`, one of `--hourly/--daily/--weekly/--monthly` or
-`--size`, `--rotate N`, `--compress`, `--delaycompress`, `--missingok`, `--notifempty`
-(default) or `--rotate-empty`, `--create 'MODE USER GROUP'`, `--copytruncate`,
-`--postrotate 'command'`, `--out DIR`, `--json`.
-
-Exit codes: `0` generated and validated, `1` generated but `logrotate -d` rejected it,
-`3` the input is incomplete or contradictory.
-
-Code 2 is not used by this tool. A usage error exits 3, because the parser's default of 2 would otherwise be indistinguishable from a real result.
-
-## What it refuses, and why
-
-It will not invent a required value:
-
-- no rotation trigger given (neither a frequency nor a size)
-- a relative log path, or a path ending in `/`
-- `--size` that is not a number with an optional K/M/G suffix
-- `--rotate 0`, which would delete the current log
-- `--delaycompress` without `--compress`
-- `--create` with a malformed mode or a half-filled user/group
-- two frequencies at once
-- a `--path` that matches nothing, unless you pass `--missingok`
-
-Each of these is an error that names the value, because a plausible default is what makes a
-generated config worse than the one you copied.
-
-## Limits, honestly
-
-- `logrotate -d` checks the syntax and simulates one run. It cannot tell you that your
-  `postrotate` command is wrong, or that the program will keep writing to the old file.
-- It writes one file for the paths you give it. Multiple independent jobs belong in separate
-  runs, one config each.
-- It does not manage `journald`, which rotates its own logs.
-- Nothing is installed. `--out DIR` writes the file; the install commands are printed for you
-  to run.
-- Defaults that are not required are shown in the header line (`keep 7`, `compress off`,
-  `skip empty`) so nothing is silent.
-
-## Development
-
-```
-git clone https://github.com/bugshunter666/logrotategen
-cd logrotategen
-python3 -m unittest discover -s tests
-```
-
-The tests use a real `logrotate` when it is installed and skip that one check when it is not;
-the rest run with a stub binary on PATH. No root is needed and nothing is rotated.
-
-## License
-
-MIT
+MIT. Source and issues: https://github.com/bugshunter666/logrotategen
